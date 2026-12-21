@@ -1,1 +1,391 @@
-БЕЗОПАСНЫЙ ДОМ 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4D33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Безопасный дом">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Безопасный дом</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{--sage:#9DB394;--dark:#1F4D33;--dark2:#16352A;--ring:#1F6B4A;--coral:#E8976C;--coral2:#D9774A;--cream:#F5F1EA;
+--red:#B8402B;--amber:#E3A93B;--green:#2F7D52;--gray:#8C938D;--ink:#22302A;--mute:#66726B;--card:#fff;--line:#E4DED2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header.top{background:var(--dark);color:var(--cream);padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:5}
+header.top h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px}
+header.top p{margin:2px 0 0;font-size:13px;color:var(--sage)}
+main{max-width:640px;margin:0 auto;padding:16px}
+h2{font-size:20px;margin:6px 0 10px;font-weight:800;color:var(--dark)}
+h3{font-size:16px;margin:16px 0 6px;font-weight:800;color:var(--dark)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-align:center;text-decoration:none}
+.btn.main{background:var(--dark);color:var(--cream)}
+.btn.accent{background:var(--coral);color:#3a1d0c}
+.btn.ghost{background:#fff;color:var(--dark);border:1.5px solid var(--sage)}
+.btn[disabled]{opacity:.5}
+.btn+.btn{margin-top:10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input[type=text],textarea{width:100%;font:inherit;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--sage);border-color:var(--sage)}
+textarea{min-height:170px;resize:vertical}
+.muted{color:var(--mute);font-size:14px}
+.small{font-size:13px;color:var(--mute)}
+.err{background:#FBE9E5;color:var(--red);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:600}
+.info{background:#EEF3EA;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 10px;font:inherit;font-weight:700;color:var(--dark);text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:56px}
+.type.on{border-color:var(--ring);background:#E9F1E7;box-shadow:0 0 0 2px var(--sage) inset}
+.type i{font-style:normal;font-size:20px}
+.seg{display:flex;background:#E9E3D6;border-radius:12px;padding:3px;margin:10px 0}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-weight:700;padding:9px 6px;border-radius:10px;color:var(--mute);cursor:pointer}
+.seg button.on{background:#fff;color:var(--dark);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1.5px solid var(--sage);background:#fff;color:var(--dark);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+nav.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav.bar button{flex:1;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--mute);padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bar button i{font-style:normal;font-size:20px}
+nav.bar button.on{color:var(--dark)}
+.verdict{border-radius:18px;padding:18px;color:#fff;margin-bottom:12px}
+.verdict.red{background:var(--red)}.verdict.yellow{background:#C98A1B}.verdict.green{background:var(--green)}.verdict.gray{background:var(--gray)}
+.verdict b{font-size:22px;display:block;font-weight:800}
+.verdict span{opacity:.95}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.dot.red{background:var(--red)}.dot.yellow{background:var(--amber)}.dot.green{background:var(--green)}.dot.gray{background:var(--gray)}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 8px;overflow:hidden}
+.item summary{list-style:none;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
+.item summary::-webkit-details-marker{display:none}
+.item summary .nm{flex:1;min-width:0}
+.item summary .sub{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.item .body{padding:0 14px 12px;font-size:15px}
+.item .body p{margin:6px 0}
+.pill{display:inline-block;font-size:11px;font-weight:800;background:#E3EDF5;color:#2D5876;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.q{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--amber);color:#3a2a00;font-size:12px;text-align:center;line-height:18px;font-weight:800;margin-left:4px}
+.blk{border-left:4px solid var(--sage);background:#F4F7F1;border-radius:0 10px 10px 0;padding:8px 10px;margin:8px 0}
+.blk b{display:block;font-size:13px;color:var(--dark);margin-bottom:2px}
+.repl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.repl:last-of-type{border-bottom:0}
+.repl .ic{width:34px;height:34px;border-radius:10px;background:var(--sage);color:var(--dark2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.eli{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.eno{min-width:64px;text-align:center;font-weight:800;color:#fff;border-radius:10px;padding:5px 6px;font-size:14px}
+.eno.red{background:var(--red)}.eno.yellow{background:var(--amber);color:#3a2a00}.eno.green{background:var(--green)}.eno.gray{background:var(--gray)}
+.eli .t{flex:1;min-width:0}.eli .t small{display:block;color:var(--mute);font-size:13px}
+.prog{height:8px;background:#E4DED2;border-radius:6px;overflow:hidden;margin:10px 0}
+.prog div{height:100%;background:var(--ring);width:0;transition:width .2s}
+.back{background:none;border:0;color:var(--dark);font:inherit;font-weight:800;padding:4px 0 10px;cursor:pointer}
+.photo{max-width:100%;border-radius:14px;margin:6px 0}
+a.lnk{display:flex;align-items:center;gap:10px;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 8px;color:var(--dark);font-weight:700;text-decoration:none}
+.hide{display:none!important}
+.logo{width:84px;height:84px;border-radius:20px;display:block;margin:6px auto 12px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><h1>Безопасный дом</h1><p>Проверка состава по нормам ЕС</p></header>
+<main id="app"></main>
+<nav class="bar hide" id="nav"></nav>
+
+<script>
+/* ===== Настройки: меняются в одном месте ===== */
+const CONFIG = {
+  api: 'https://api.markhamurtazova.ru/safehome',
+  authorName: 'Марха Муртазова',
+  authorRole: 'Специалист по немедикаментозному оздоровлению',
+  authorBio: [
+    'Марха Муртазова – специалист по немедикаментозному оздоровлению, автор проекта «Безопасный дом». Ведёт консультации онлайн и офлайн и делится знаниями о том, как делать повседневную среду безопаснее для здоровья.',
+    'Приложение собрано на основе методички «Безопасный дом» и данных европейских регуляторов, чтобы проверка состава занимала минуту.'
+  ],
+  authorPhoto: '',            // например 'author.jpg' (положить файл рядом с index.html), пусто = без фото
+  links: [                    // пустые адреса не показываются
+    {t:'Сайт', u:'https://markhamurtazova.ru'},
+    {t:'Telegram-канал', u:'https://t.me/markhamurtazova'},
+    {t:'Написать ассистенту', u:'https://t.me/markhamurtazova_team'},
+    {t:'Instagram', u:''},
+    {t:'ВКонтакте', u:''}
+  ],
+  methodichka: ''             // ссылка на страницу методички в GetCourse, пусто = кнопка скрыта
+};
+
+const TYPES = [
+  {k:'baby',t:'Детская гигиена',i:'🧸',child:true},
+  {k:'soap',t:'Мыло, шампуни, гели',i:'🧼'},
+  {k:'toothpaste',t:'Зубные пасты',i:'🪥'},
+  {k:'skin',t:'Уход за кожей',i:'🧴'},
+  {k:'sun',t:'Солнцезащита',i:'☀️'},
+  {k:'deo',t:'Дезодоранты',i:'🌿'},
+  {k:'laundry',t:'Стирка',i:'🧺'},
+  {k:'dishes',t:'Мытьё посуды',i:'🍽️'},
+  {k:'cleaning',t:'Уборка',i:'🧽'},
+  {k:'cookware',t:'Посуда и материалы',i:'🍳',mat:true},
+  {k:'plastic',t:'Пластик, маркировка',i:'♻️',mat:true,cat:'cookware'},
+  {k:'other',t:'Другое',i:'📦'}
+];
+const LVL = {red:'Избегать',yellow:'С осторожностью',green:'Допустимо',gray:'Нет данных'};
+const VERDICT = {
+  red:['Не рекомендуется','В составе есть компоненты, которых стоит избегать'],
+  yellow:['С осторожностью','В составе есть компоненты, требующие внимания'],
+  green:['Подходит','Тревожных компонентов не найдено'],
+  gray:['Недостаточно данных','Нельзя уверенно оценить состав']
+};
+const ERR = {
+  not_found:'Код не найден. Проверьте, пожалуйста, написание.',
+  used:'Этот код уже активирован на другом телефоне. Напишите автору, чтобы привязать его заново.',
+  device:'Этот код привязан к другому устройству. Напишите автору, чтобы привязать его заново.',
+  revoked:'Код отключён. Напишите автору.',
+  expired:'Срок действия кода закончился.',
+  wait:'Слишком много попыток. Подождите несколько минут и попробуйте снова.',
+  too_long:'Текст слишком длинный. Вставьте только состав.',
+  server:'Сервер временно недоступен. Попробуйте чуть позже.',
+  net:'Нет связи с сервером. Проверьте интернет.'
+};
+const REL = ['wait','used','device','revoked','expired','not_found'];
+
+/* ===== Состояние ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = {tab:'check', view:'home', type:null, child:false, mode:'composition', text:'', result:null, adds:null, eq:'', addItem:null, busy:false, err:'', prog:0, progTxt:''};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+let DEVICE = ls('sd_device');
+if(!DEVICE){DEVICE=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));ls('sd_device',DEVICE)}
+let CODE = ls('sd_code');
+
+async function api(path, body){
+  try{
+    const r = await fetch(CONFIG.api+'/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({code:CODE,device:DEVICE},body))});
+    const j = await r.json();
+    if(j && j.ok===false && REL.includes(j.err) && path!=='activate.php'){ rm('sd_code'); CODE=null; S.err=ERR[j.err]||''; render(); }
+    return j;
+  }catch(e){ return {ok:false,err:'net'} }
+}
+
+/* ===== Рендер ===== */
+function render(){
+  const app=$('#app'), nav=$('#nav');
+  if(!CODE){ nav.classList.add('hide'); app.innerHTML=vCode(); bindCode(); return }
+  nav.classList.remove('hide');
+  nav.innerHTML=[['check','🔍','Проверка'],['e','🧪','Таблица Е'],['about','ℹ️','О подходе'],['author','👤','Об авторе']]
+    .map(a=>`<button data-t="${a[0]}" class="${S.tab===a[0]?'on':''}"><i>${a[1]}</i>${a[2]}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.addsTried=false;S.addItem=null;S.err='';render();scrollTo(0,0)});
+  if(S.tab==='check'){
+    app.innerHTML = S.view==='home'?vHome():S.view==='text'?vText():S.view==='busy'?vBusy():vResult();
+    bindCheck();
+  } else if(S.tab==='e'){ app.innerHTML = S.addItem?vEDetail():vE(); bindE(); }
+  else if(S.tab==='about'){ app.innerHTML=vAbout(); }
+  else { app.innerHTML=vAuthor(); }
+}
+
+/* --- Код --- */
+function vCode(){return `
+<img class="logo" src="icon-192.png" alt="">
+<h2 class="center">Добро пожаловать</h2>
+<p class="muted center">Введите код доступа, который вы получили после покупки.</p>
+<div class="card">
+<input type="text" id="code" placeholder="Например, SD-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+<button class="btn main" id="go" style="margin-top:12px">Войти</button>
+</div>
+<div class="info">Код привязывается к одному телефону. Сначала добавьте приложение на экран «Домой» (в браузере: «Поделиться» → «На экран Домой» / меню → «Установить»), затем откройте его оттуда и введите код.</div>`}
+function bindCode(){
+  const go=$('#go'); if(!go)return;
+  go.onclick=async()=>{
+    const v=$('#code').value.trim(); if(!v){S.err='Введите код.';render();return}
+    go.disabled=true; go.textContent='Проверяю…';
+    const r=await api('activate.php',{action:'activate',code:v});
+    if(r.ok){CODE=r.code||v;ls('sd_code',CODE);S.err='';S.tab='check';S.view='home';render()}
+    else{S.err=ERR[r.err]||ERR.server;render()}
+  };
+  $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});
+}
+
+/* --- Главная проверки --- */
+function curType(){return TYPES.find(t=>t.k===S.type)}
+function vHome(){
+  const t=curType();
+  return `
+<h2>Что проверяем?</h2>
+<div class="grid">${TYPES.map(x=>`<button class="type ${S.type===x.k?'on':''}" data-k="${x.k}"><i>${x.i}</i>${x.t}</button>`).join('')}</div>
+${t&&!t.mat?`<div class="seg" id="seg"><button data-c="0" class="${!S.child?'on':''}">Для взрослых</button><button data-c="1" class="${S.child?'on':''}">Детский / контакт с кожей ребёнка</button></div>`:''}
+${t&&t.mat?`<div class="info">${t.k==='plastic'?'Введите номер пластика из треугольника (1–7) или его буквенное обозначение (PET, PP и др.).':'Введите материал: марку нержавейки (например, 18/8), тип покрытия или состав.'}</div>`:''}
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+<div style="margin-top:14px">
+${t&&!t.mat?`<button class="btn main" id="shot">📷 Сфотографировать состав</button><button class="btn ghost" id="gal">Выбрать фото из галереи</button>`:''}
+<button class="btn ${t&&t.mat?'main':'ghost'}" id="paste">${t&&t.mat?'Ввести материал':'Ввести или вставить текст'}</button>
+</div>
+<input type="file" id="f1" accept="image/*" capture="environment" class="hide">
+<input type="file" id="f2" accept="image/*" class="hide">
+<p class="small" style="margin-top:14px">Совет: фотографируйте оборотную сторону упаковки, где написан состав. Света должно быть достаточно, текст ровный и в фокусе.</p>`}
+function bindCheck(){
+  document.querySelectorAll('.type').forEach(b=>b.onclick=()=>{const t=TYPES.find(x=>x.k===b.dataset.k);S.type=t.k;S.mode=t.mat?'material':'composition';S.child=!!t.child;S.err='';render()});
+  const seg=$('#seg'); if(seg)seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.child=b.dataset.c==='1';render()});
+  const need=()=>{if(!S.type){S.err='Сначала выберите, что проверяем.';render();return false}return true};
+  const sh=$('#shot'),ga=$('#gal'),pa=$('#paste');
+  if(sh)sh.onclick=()=>{if(need())$('#f1').click()};
+  if(ga)ga.onclick=()=>{if(need())$('#f2').click()};
+  if(pa)pa.onclick=()=>{if(need()){S.view='text';S.text='';S.err='';render()}};
+  ['f1','f2'].forEach(id=>{const f=$('#'+id);if(f)f.onchange=()=>{if(f.files[0])ocr(f.files[0])}});
+  const ck=$('#check'); if(ck)ck.onclick=()=>{S.text=$('#txt').value;runCheck()};
+  const bk=$('#backhome'); if(bk)bk.onclick=()=>{S.view='home';S.err='';render()};
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const ta=$('#txt');ta.value=(ta.value?ta.value+', ':'')+b.dataset.add});
+  const nw=$('#newcheck'); if(nw)nw.onclick=()=>{S.view='home';S.result=null;S.text='';render();scrollTo(0,0)};
+  const ed=$('#editagain'); if(ed)ed.onclick=()=>{S.view='text';render();scrollTo(0,0)};
+}
+
+/* --- Ввод текста --- */
+function vText(){
+  const t=curType(), mat=t&&t.mat;
+  return `<button class="back" id="backhome">← Назад</button>
+<h2>${mat?'Материал или маркировка':'Состав'}</h2>
+<p class="muted">${mat?'Введите то, что указано на изделии или упаковке.':'Проверьте распознанный текст и исправьте ошибки, если они есть. Компоненты разделяются запятыми.'}</p>
+${mat?`<div class="chips">${['1 PET','2 HDPE','3 PVC','4 LDPE','5 PP','6 PS','7 Other'].map(x=>`<button class="chip" data-add="${x}">${x}</button>`).join('')}</div>`:''}
+<textarea id="txt" placeholder="${mat?'Например: 5 PP или нержавеющая сталь 18/8':'Aqua, Sodium Laureth Sulfate, Glycerin, Parfum…'}">${esc(S.text)}</textarea>
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+<button class="btn main" id="check" style="margin-top:12px">Проверить</button>`}
+
+/* --- Распознавание --- */
+function vBusy(){return `<h2>Читаю этикетку…</h2><div class="prog"><div style="width:${S.prog}%"></div></div><p class="muted">${esc(S.progTxt)}</p><p class="small">Фото обрабатывается на вашем телефоне и не отправляется на сервер. Первый раз может занять около минуты: загружается модуль распознавания.</p>`}
+function loadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+async function prep(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const max=2000, k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  const d=x.getImageData(0,0,c.width,c.height), p=d.data; let lo=255,hi=0;
+  for(let i=0;i<p.length;i+=4){const g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0;p[i]=p[i+1]=p[i+2]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+  const sc=hi>lo?255/(hi-lo):1;
+  for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,((p[i]-lo)*sc)|0));p[i]=p[i+1]=p[i+2]=v}
+  x.putImageData(d,0,0); return c;
+}
+async function ocr(file){
+  S.view='busy'; S.prog=3; S.progTxt='Подготовка фото'; S.err=''; render();
+  try{
+    const cv=await prep(file);
+    S.progTxt='Загрузка модуля распознавания'; render();
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    const w=await Tesseract.createWorker('rus+eng',1,{logger:m=>{
+      if(m.status){S.prog=Math.max(S.prog,Math.round((m.progress||0)*100));S.progTxt=m.status==='recognizing text'?'Распознаю текст':'Загрузка данных языка';const b=document.querySelector('.prog div');if(b)b.style.width=S.prog+'%';const p=document.querySelector('#app .muted');if(p)p.textContent=S.progTxt}
+    }});
+    const {data}=await w.recognize(cv); await w.terminate();
+    S.text=cleanOcr(data.text||'');
+    S.view='text'; S.err=S.text.trim()?'':'Текст не распознан. Попробуйте сфотографировать ближе и при хорошем свете, либо введите состав вручную.';
+  }catch(e){ S.view='home'; S.err='Не удалось распознать фото. Проверьте интернет или введите состав вручную.' }
+  render();
+}
+function cleanOcr(t){
+  t=t.replace(/-\s*\n\s*/g,'').replace(/\s*\n+\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+  const m=t.search(/(состав|ingredients?|composition|inci)\s*[:：]?/i);
+  if(m>0){const rest=t.slice(m); if(rest.length>20)t=rest}
+  return t;
+}
+
+/* --- Проверка --- */
+async function runCheck(){
+  const txt=S.text.trim();
+  if(!txt){S.err='Введите текст.';render();return}
+  S.view='busy'; S.prog=60; S.progTxt='Проверяю состав'; render();
+  const t=curType();
+  const r=await api('analyze.php',{text:txt.replace(/\n+/g,', '),mode:S.mode,child:S.child,category:t?(t.cat||t.k):''});
+  if(!CODE)return;
+  if(!r.ok){S.view='text';S.err=ERR[r.err]||ERR.server;render();return}
+  S.result=r; S.view='result'; S.err=''; render(); scrollTo(0,0);
+}
+
+/* --- Результат --- */
+function itemHtml(it){
+  const a=it.additive, blocks=a&&a.blocks?a.blocks:null;
+  const names={regulators:'Что говорят регуляторы',research:'Что показывают исследования (вывод не окончательный)',attention:'Кому стоит быть внимательнее'};
+  return `<details class="item"><summary><span class="dot ${it.level}"></span><span class="nm">${esc(it.name)}${it.question?'<span class="q">?</span>':''}${it.eu?'<span class="pill">по данным ЕС</span>':''}<span class="sub">${esc(LVL[it.level]||'')}${it.input&&it.input!==it.name?' · в составе: '+esc(it.input):''}</span></span></summary>
+<div class="body">${it.why?`<p>${esc(it.why)}</p>`:''}${it.note?`<p class="muted">${esc(it.note)}</p>`:''}
+${blocks?Object.keys(blocks).map(k=>`<div class="blk"><b>${names[k]||''}</b>${esc(blocks[k])}</div>`).join(''):''}
+${it.question?'<p class="small">Знак «?» означает, что уровень не определён однозначно, оцениваем с осторожностью.</p>':''}</div></details>`;
+}
+function vResult(){
+  const r=S.result; if(!r)return vHome();
+  const v=VERDICT[r.overall]||VERDICT.gray, pct=Math.round((r.coverage||0)*100);
+  const order={red:0,yellow:1,gray:2,green:3};
+  const items=(r.items||[]).slice().sort((a,b)=>order[a.level]-order[b.level]);
+  const bad=items.filter(i=>i.level==='red'||i.level==='yellow'), rest=items.filter(i=>i.level!=='red'&&i.level!=='yellow');
+  return `
+<div class="verdict ${r.overall}"><b>${v[0]}</b><span>${v[1]}</span><div style="margin-top:8px;font-size:14px">Разобрано ${pct}% состава (${r.recognized} из ${r.total})</div></div>
+${(r.notes||[]).map(n=>`<div class="info">${esc(n)}</div>`).join('')}
+${bad.length?`<h3>На что обратить внимание</h3>${bad.map(itemHtml).join('')}`:''}
+${r.replacements&&r.replacements.length?`<h3>Чем заменить</h3><div class="card">${r.replacements.map(x=>`<div class="repl"><div class="ic">✓</div><div><b>${esc(x.brand)}</b><br><span class="muted">${esc(x.product)}${x.price_tier?' · '+esc(x.price_tier):''}</span></div></div>`).join('')}<p class="small" style="margin:8px 0 0">${esc(r.replacements_note||'')}</p></div>`:''}
+${rest.length?`<h3>Остальные компоненты</h3>${rest.map(itemHtml).join('')}`:''}
+${r.unrecognized&&r.unrecognized.length?`<h3>Не распознано</h3><div class="card"><p class="muted" style="margin:0 0 6px">Возможно, ошибка в написании. Исправьте текст и проверьте ещё раз.</p>${esc(r.unrecognized.join(', '))}</div>`:''}
+<p class="small">Справочная информация, не медицинская рекомендация. При аллергии, заболеваниях кожи, беременности и для детей до года проконсультируйтесь с врачом.</p>
+<button class="btn ghost" id="editagain">Исправить текст</button>
+<button class="btn main" id="newcheck">Проверить другой продукт</button>`;
+}
+
+/* --- Таблица Е --- */
+async function loadAdds(){
+  if(S.adds||S.addsTried)return; S.addsTried=true; const r=await api('catalog.php',{action:'additives'});
+  if(r.ok){S.adds=r.additives}else{S.err=ERR[r.err]||ERR.server}
+}
+function vE(){
+  if(!S.adds){ loadAdds().then(()=>{if(S.tab==='e'&&!S.addItem)render()}); return `<h2>Таблица добавок Е</h2><p class="muted">Загружаю…</p>${S.err?`<div class="err">${esc(S.err)}</div>`:''}` }
+  const q=S.eq.trim().toLowerCase().replace(/ё/g,'е').replace(/[еe]\s?-?(?=\d)/g,'e');
+  const list=S.adds.filter(a=>{if(!q)return true;const h=(a.id+' '+a.name+' '+a.aliases+' '+a.function).toLowerCase().replace(/ё/g,'е').replace(/е(?=\d)/g,'e');return h.includes(q)}).slice(0,120);
+  return `<h2>Таблица добавок Е</h2>
+<div class="info">Бонусный раздел: пищевые добавки по данным ЕС. Не заменяет консультацию врача.</div>
+<input type="text" id="eq" placeholder="Номер или название: E171, тартразин…" value="${esc(S.eq)}" autocomplete="off">
+<div style="margin-top:8px">${list.map(a=>`<div class="eli" data-id="${esc(a.id)}"><span class="eno ${a.level}">${esc(a.id)}</span><span class="t">${esc(a.name.replace(/^[EЕ]\d+[a-z]?\s*/i,''))}<small>${esc(a.function)}</small></span><span class="dot ${a.level}"></span></div>`).join('')||'<p class="muted">Ничего не найдено.</p>'}</div>
+${list.length>=120?'<p class="small">Показаны первые 120. Уточните запрос.</p>':''}`;
+}
+function bindE(){
+  const q=$('#eq'); if(q){q.oninput=()=>{S.eq=q.value;const pos=q.selectionStart;render();const n=$('#eq');if(n){n.focus();n.setSelectionRange(pos,pos)}}}
+  document.querySelectorAll('.eli').forEach(el=>el.onclick=async()=>{
+    const r=await api('catalog.php',{action:'additive',id:el.dataset.id});
+    if(r.ok){S.addItem=r.item;render();scrollTo(0,0)}else{S.err=ERR[r.err]||ERR.server;render()}
+  });
+  const b=$('#eback'); if(b)b.onclick=()=>{S.addItem=null;render()};
+}
+function vEDetail(){
+  const it=S.addItem; it.input='';
+  return `<button class="back" id="eback">← К таблице</button>
+<div class="verdict ${it.level}"><b>${esc(it.additive.id)}</b><span>${esc(it.name.replace(/^[EЕ]\d+[a-z]?\s*/i,''))}</span><div style="margin-top:6px;font-size:14px">${esc(it.additive.function||'')}${it.additive.status_eu?' · '+esc(it.additive.status_eu):''}</div></div>
+${itemHtml(it).replace('<details class="item">','<details class="item" open>')}
+<p class="small">Информация по данным ЕС. Справочная, не медицинская рекомендация.</p>`;
+}
+
+/* --- О подходе / Об авторе --- */
+function vAbout(){return `<h2>О подходе</h2>
+<div class="card"><p style="margin-top:0">Приложение оценивает <b>состав</b> продукта, а не бренд. Оценка опирается на методичку «Безопасный дом» и данные европейских регуляторов. Нормы ЕС строже российских, поэтому для спорных компонентов берётся более осторожная оценка.</p></div>
+<h3>Как читать результат</h3>
+<div class="card">
+<p style="margin-top:0"><span class="dot red"></span> <b>Избегать.</b> Один такой компонент делает красным весь продукт.</p>
+<p><span class="dot yellow"></span> <b>С осторожностью.</b> Допустимо не для всех и не всегда.</p>
+<p><span class="dot green"></span> <b>Допустимо.</b> Зелёный итог ставится, если нет красных и жёлтых компонентов и опознано не менее 80% состава.</p>
+<p style="margin-bottom:0"><span class="dot gray"></span> <b>Нет данных.</b> Не хватает информации для уверенной оценки.</p></div>
+<h3>Важно знать</h3>
+<div class="card"><p style="margin-top:0">• В детской косметике и средствах для кожи критерии строже: сульфаты, парабены, минеральные масла, силиконы там отмечаются красным.</p>
+<p>• Мягкие компоненты в составе не отменяют вредные: оценка идёт по каждому веществу.</p>
+<p>• Знак «?» означает, что уровень неоднозначен, мы оцениваем с осторожностью.</p>
+<p>• Метка «по данным ЕС» стоит у веществ, оценённых по европейским источникам.</p>
+<p style="margin-bottom:0">• Это справочная информация, а не медицинская рекомендация.</p></div>
+${CONFIG.methodichka?`<a class="btn main" href="${esc(CONFIG.methodichka)}" target="_blank" rel="noopener" style="margin-top:6px">Открыть методичку</a>`:''}
+<button class="btn ghost" id="logout" style="margin-top:10px" onclick="if(confirm('Выйти? Чтобы войти снова, понадобится код.')){rm('sd_code');CODE=null;S.err='';render()}">Выйти из приложения</button>`}
+function vAuthor(){
+  const links=CONFIG.links.filter(l=>l.u);
+  return `<h2>Об авторе</h2><div class="card center">
+${CONFIG.authorPhoto?`<img class="photo" src="${esc(CONFIG.authorPhoto)}" alt="" style="width:120px;height:120px;border-radius:60px;object-fit:cover">`:`<img class="logo" src="icon-192.png" alt="">`}
+<b style="font-size:19px">${esc(CONFIG.authorName)}</b><br><span class="muted">${esc(CONFIG.authorRole)}</span></div>
+<div class="card">${CONFIG.authorBio.map((p,i)=>`<p style="margin:${i?'8px 0 0':'0'}">${esc(p)}</p>`).join('')}</div>
+${links.length?`<h3>Мои ресурсы</h3>${links.map(l=>`<a class="lnk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}<span style="margin-left:auto">›</span></a>`).join('')}`:''}`;
+}
+
+render();
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
