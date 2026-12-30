@@ -349,7 +349,7 @@ async function loadCards(){
   if(r.ok){S.cards=r.cards.map(c=>Object.assign(c,{nq:qn(c.question),nk:qn(c.keywords),na:qn(c.answer)}))}else{S.err=ERR[r.err]||ERR.server}
 }
 function qSearch(q){
-  const toks=qn(q).split(' ').filter(t=>t.length>1).map(t=>t.length>5?t.slice(0,t.length-2):t.length>3?t.slice(0,t.length-1):t);
+  const toks=qn(q).split(' ').filter(t=>t.length>1).map(t=>t.length>=8?t.slice(0,t.length-2):t.length>=5?t.slice(0,t.length-1):t);
   if(!toks.length)return [];
   const res=[];
   S.cards.forEach(c=>{let sc=0,hit=0;toks.forEach(t=>{let h=0;if(c.nq.includes(t))h=3;else if(c.nk.includes(t))h=2;else if(c.na.includes(t))h=1;if(h){hit++;sc+=h}});
