@@ -84,6 +84,9 @@ nav.bar button.on{color:var(--dark)}
 .back{background:none;border:0;color:var(--dark);font:inherit;font-weight:800;padding:4px 0 10px;cursor:pointer}
 .photo{max-width:100%;border-radius:14px;margin:6px 0}
 a.lnk{display:flex;align-items:center;gap:10px;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 8px;color:var(--dark);font-weight:700;text-decoration:none}
+.qli{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;font:inherit;font-weight:700;color:var(--dark);cursor:pointer}
+.qli small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.chap{font-weight:800;color:var(--dark);margin:14px 0 6px;font-size:15px}
 .hide{display:none!important}
 .logo{width:84px;height:84px;border-radius:20px;display:block;margin:6px auto 12px}
 .center{text-align:center}
@@ -112,7 +115,7 @@ const CONFIG = {
     {t:'Instagram', u:''},
     {t:'ВКонтакте', u:''}
   ],
-  methodichka: ''             // ссылка на страницу методички в GetCourse, пусто = кнопка скрыта
+  methodichka: 'https://nutritionist.markhamurtazova.ru/teach/control/lesson/view?id=345867646'             // ссылка на страницу методички в GetCourse, пусто = кнопка скрыта
 };
 
 const TYPES = [
@@ -152,7 +155,7 @@ const REL = ['wait','used','device','revoked','expired','not_found'];
 /* ===== Состояние ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S = {tab:'check', view:'home', type:null, child:false, mode:'composition', text:'', result:null, adds:null, eq:'', addItem:null, busy:false, err:'', prog:0, progTxt:''};
+const S = {tab:'check', view:'home', type:null, child:false, mode:'composition', text:'', result:null, adds:null, cards:null, qq:'', qcard:null, qrepl:null, eq:'', addItem:null, busy:false, err:'', prog:0, progTxt:''};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function rm(k){try{localStorage.removeItem(k)}catch(e){}}
 let DEVICE = ls('sd_device');
@@ -173,19 +176,28 @@ function render(){
   const app=$('#app'), nav=$('#nav');
   if(!CODE){ nav.classList.add('hide'); app.innerHTML=vCode(); bindCode(); return }
   nav.classList.remove('hide');
-  nav.innerHTML=[['check','🔍','Проверка'],['e','🧪','Таблица Е'],['about','ℹ️','О подходе'],['author','👤','Об авторе']]
+  nav.innerHTML=[['check','🔍','Проверка'],['q','💬','Вопросы'],['e','🧪','Таблица Е'],['about','ℹ️','О подходе'],['author','👤','Об авторе']]
     .map(a=>`<button data-t="${a[0]}" class="${S.tab===a[0]?'on':''}"><i>${a[1]}</i>${a[2]}</button>`).join('');
-  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.addsTried=false;S.addItem=null;S.err='';render();scrollTo(0,0)});
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.addsTried=false;S.addItem=null;S.qcard=null;S.err='';render();scrollTo(0,0)});
   if(S.tab==='check'){
     app.innerHTML = S.view==='home'?vHome():S.view==='text'?vText():S.view==='busy'?vBusy():vResult();
     bindCheck();
-  } else if(S.tab==='e'){ app.innerHTML = S.addItem?vEDetail():vE(); bindE(); }
+  } else if(S.tab==='q'){ app.innerHTML = S.qcard?vQCard():vQ(); bindQ(); }
+  else if(S.tab==='e'){ app.innerHTML = S.addItem?vEDetail():vE(); bindE(); }
   else if(S.tab==='about'){ app.innerHTML=vAbout(); }
   else { app.innerHTML=vAuthor(); }
 }
 
 /* --- Код --- */
-function vCode(){return `
+const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+function vCode(){
+  if(!STANDALONE && !S.skipInstall) return `
+<img class="logo" src="icon-192.png" alt="">
+<h2 class="center">Сначала установите приложение</h2>
+<p class="muted center">Код привязывается к тому месту, где вы его введёте. Если ввести его в браузере, а потом установить приложение на экран «Домой», код придётся привязывать заново.</p>
+<div class="card"><b>iPhone (Safari)</b><br>Нажмите «Поделиться» → «На экран Домой» → «Добавить».<br><br><b>Android (Chrome)</b><br>Меню ⋮ → «Установить приложение» или «Добавить на главный экран».<br><br>Затем закройте браузер, откройте приложение с экрана «Домой» и введите код там.</div>
+<button class="btn ghost" id="skipinst">Всё равно продолжить в браузере</button>`;
+  return `
 <img class="logo" src="icon-192.png" alt="">
 <h2 class="center">Добро пожаловать</h2>
 <p class="muted center">Введите код доступа, который вы получили после покупки.</p>
@@ -196,6 +208,7 @@ ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
 </div>
 <div class="info">Код привязывается к одному телефону. Сначала добавьте приложение на экран «Домой» (в браузере: «Поделиться» → «На экран Домой» / меню → «Установить»), затем откройте его оттуда и введите код.</div>`}
 function bindCode(){
+  const sk=$('#skipinst'); if(sk){sk.onclick=()=>{S.skipInstall=true;render()};return}
   const go=$('#go'); if(!go)return;
   go.onclick=async()=>{
     const v=$('#code').value.trim(); if(!v){S.err='Введите код.';render();return}
@@ -223,7 +236,7 @@ ${t&&!t.mat?`<button class="btn main" id="shot">📷 Сфотографиров�
 </div>
 <input type="file" id="f1" accept="image/*" capture="environment" class="hide">
 <input type="file" id="f2" accept="image/*" class="hide">
-<p class="small" style="margin-top:14px">Совет: фотографируйте оборотную сторону упаковки, где написан состав. Света должно быть достаточно, текст ровный и в фокусе.</p>`}
+${t&&!t.mat?`<div class="info" style="margin-top:14px"><b>Как получить точный результат</b><br>1. Найдите на обороте упаковки слово «Состав».<br>2. Сфотографируйте <b>только строки состава</b>, поднесите камеру ближе, чтобы остальной текст в кадр не попал.<br>3. Или сфотографируйте камерой телефона, обрежьте фото, оставив один состав, и выберите его через «Выбрать фото из галереи».<br>4. Свет ровный, текст ровный и в фокусе, без бликов.</div>`:''}`}
 function bindCheck(){
   document.querySelectorAll('.type').forEach(b=>b.onclick=()=>{const t=TYPES.find(x=>x.k===b.dataset.k);S.type=t.k;S.mode=t.mat?'material':'composition';S.child=!!t.child;S.err='';render()});
   const seg=$('#seg'); if(seg)seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.child=b.dataset.c==='1';render()});
@@ -245,7 +258,7 @@ function vText(){
   const t=curType(), mat=t&&t.mat;
   return `<button class="back" id="backhome">← Назад</button>
 <h2>${mat?'Материал или маркировка':'Состав'}</h2>
-<p class="muted">${mat?'Введите то, что указано на изделии или упаковке.':'Проверьте распознанный текст и исправьте ошибки, если они есть. Компоненты разделяются запятыми.'}</p>
+<p class="muted">${mat?'Введите то, что указано на изделии или упаковке.':'Проверьте распознанный текст: оставьте только состав и исправьте ошибки, если они есть. Компоненты разделяются запятыми.'}</p>
 ${mat?`<div class="chips">${['1 PET','2 HDPE','3 PVC','4 LDPE','5 PP','6 PS','7 Other'].map(x=>`<button class="chip" data-add="${x}">${x}</button>`).join('')}</div>`:''}
 <textarea id="txt" placeholder="${mat?'Например: 5 PP или нержавеющая сталь 18/8':'Aqua, Sodium Laureth Sulfate, Glycerin, Parfum…'}">${esc(S.text)}</textarea>
 ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
@@ -283,8 +296,10 @@ async function ocr(file){
 }
 function cleanOcr(t){
   t=t.replace(/-\s*\n\s*/g,'').replace(/\s*\n+\s*/g,' ').replace(/\s{2,}/g,' ').trim();
-  const m=t.search(/(состав|ingredients?|composition|inci)\s*[:：]?/i);
-  if(m>0){const rest=t.slice(m); if(rest.length>20)t=rest}
+  const m=t.search(/(состав|ingredients?|composition|inci)\s*[:：]/i);
+  if(m>=0){const rest=t.slice(m).replace(/^[^:：]*[:：]\s*/,''); if(rest.length>20)t=rest}
+  const e=t.search(/(способ\s+применения|способ\s+использования|как\s+использовать|меры\s+предосторожности|хранение|условия\s+хранения|срок\s+годности|изготовитель|производитель|directions|how\s+to\s+use|warnings?|storage|manufacturer)/i);
+  if(e>15)t=t.slice(0,e).trim();
   return t;
 }
 
@@ -316,7 +331,7 @@ function vResult(){
   const items=(r.items||[]).slice().sort((a,b)=>order[a.level]-order[b.level]);
   const bad=items.filter(i=>i.level==='red'||i.level==='yellow'), rest=items.filter(i=>i.level!=='red'&&i.level!=='yellow');
   return `
-<div class="verdict ${r.overall}"><b>${v[0]}</b><span>${v[1]}</span><div style="margin-top:8px;font-size:14px">Разобрано ${pct}% состава (${r.recognized} из ${r.total})</div></div>
+<div class="verdict ${r.overall}"><b>${v[0]}</b><span>${v[1]}</span></div>
 ${(r.notes||[]).map(n=>`<div class="info">${esc(n)}</div>`).join('')}
 ${bad.length?`<h3>На что обратить внимание</h3>${bad.map(itemHtml).join('')}`:''}
 ${r.replacements&&r.replacements.length?`<h3>Чем заменить</h3><div class="card">${r.replacements.map(x=>`<div class="repl"><div class="ic">✓</div><div><b>${esc(x.brand)}</b><br><span class="muted">${esc(x.product)}${x.price_tier?' · '+esc(x.price_tier):''}</span></div></div>`).join('')}<p class="small" style="margin:8px 0 0">${esc(r.replacements_note||'')}</p></div>`:''}
@@ -325,6 +340,48 @@ ${r.unrecognized&&r.unrecognized.length?`<h3>Не распознано</h3><div 
 <p class="small">Справочная информация, не медицинская рекомендация. При аллергии, заболеваниях кожи, беременности и для детей до года проконсультируйтесь с врачом.</p>
 <button class="btn ghost" id="editagain">Исправить текст</button>
 <button class="btn main" id="newcheck">Проверить другой продукт</button>`;
+}
+
+/* --- Вопросы --- */
+const qn=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
+async function loadCards(){
+  if(S.cards||S.cardsTried)return; S.cardsTried=true; const r=await api('catalog.php',{action:'cards'});
+  if(r.ok){S.cards=r.cards.map(c=>Object.assign(c,{nq:qn(c.question),nk:qn(c.keywords),na:qn(c.answer)}))}else{S.err=ERR[r.err]||ERR.server}
+}
+function qSearch(q){
+  const toks=qn(q).split(' ').filter(t=>t.length>1).map(t=>t.length>5?t.slice(0,t.length-2):t.length>3?t.slice(0,t.length-1):t);
+  if(!toks.length)return [];
+  const res=[];
+  S.cards.forEach(c=>{let sc=0,hit=0;toks.forEach(t=>{let h=0;if(c.nq.includes(t))h=3;else if(c.nk.includes(t))h=2;else if(c.na.includes(t))h=1;if(h){hit++;sc+=h}});
+    if(hit&&(hit===toks.length||hit>=Math.ceil(toks.length*0.6)))res.push([sc+hit*2,c])});
+  return res.sort((a,b)=>b[0]-a[0]).slice(0,30).map(x=>x[1]);
+}
+function qItem(c){return `<button class="qli" data-id="${esc(c.id)}">${esc(c.question)}<small>${esc(c.chapter)}</small></button>`}
+function vQ(){
+  if(!S.cards){ loadCards().then(()=>{if(S.tab==='q'&&!S.qcard)render()}); return `<h2>Что купить / вопросы</h2><p class="muted">Загружаю…</p>${S.err?`<div class="err">${esc(S.err)}</div>`:''}` }
+  const q=S.qq.trim(); let body='';
+  if(q){const l=qSearch(q); body=l.length?l.map(qItem).join(''):'<p class="muted">Ничего не найдено. Попробуйте другие слова, например: «чайник», «пластик», «фольга», «фильтр».</p>'}
+  else{let last='';S.cards.forEach(c=>{if(c.chapter!==last){last=c.chapter;body+=`<div class="chap">${esc(c.chapter)}</div>`}body+=qItem(c)})}
+  return `<h2>Что купить / вопросы</h2>
+<input type="text" id="qq" placeholder="Например: чайник, пластик, фольга, фильтр" value="${esc(S.qq)}" autocomplete="off">
+<div style="margin-top:10px">${body}</div>`;
+}
+function bindQ(){
+  const q=$('#qq'); if(q){q.oninput=()=>{S.qq=q.value;const pos=q.selectionStart;render();const n=$('#qq');if(n){n.focus();n.setSelectionRange(pos,pos)}}}
+  document.querySelectorAll('.qli').forEach(el=>el.onclick=async()=>{
+    const c=S.cards.find(x=>String(x.id)===el.dataset.id); S.qcard=c; S.qrepl=null; render(); scrollTo(0,0);
+    if(c&&c.category){const r=await api('catalog.php',{action:'card_repl',category:c.category}); if(r.ok&&S.qcard===c){S.qrepl=r;render()}}
+  });
+  const b=$('#qback'); if(b)b.onclick=()=>{S.qcard=null;render()};
+}
+function vQCard(){
+  const c=S.qcard, r=S.qrepl;
+  return `<button class="back" id="qback">← К вопросам</button>
+<h2>${esc(c.question)}</h2>
+<div class="card" style="font-size:16px"><p style="margin:0">${esc(c.answer)}</p></div>
+${r&&r.replacements&&r.replacements.length?`<h3>Чем заменить</h3><div class="card">${r.replacements.map(x=>`<div class="repl"><div class="ic">✓</div><div><b>${esc(x.brand)}</b><br><span class="muted">${esc(x.product)}${x.price_tier?' · '+esc(x.price_tier):''}</span></div></div>`).join('')}<p class="small" style="margin:8px 0 0">${esc(r.note||'')}</p></div>`:''}
+${CONFIG.methodichka?`<a class="btn main" href="${esc(CONFIG.methodichka)}" target="_blank" rel="noopener">Подробнее в методичке</a>`:''}
+<p class="small" style="margin-top:12px">Справочная информация, не медицинская рекомендация.</p>`;
 }
 
 /* --- Таблица Е --- */
